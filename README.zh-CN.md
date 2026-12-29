@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="logo.png" alt="RunWarden" width="180">
+  <img src="LIMEN.png" alt="Limen" width="360">
 </p>
 
-<h1 align="center">RunWarden</h1>
+<h1 align="center">Limen</h1>
 
 <p align="center"><a href="README.md">English</a> · 简体中文</p>
 
-RunWarden 让你用一份策略管理 **Codex、Claude Code 和 Antigravity CLI** 的工具调用。插件会在受支持的工具执行前检查策略，并将审计日志保存在本机。你可以禁止文件工具读取 `.env`，要求修改构建配置前先确认，也可以通过日志追溯哪个智能体执行了某条命令。
+Limen 让你用一份策略管理 **Codex、Claude Code 和 Antigravity CLI** 的工具调用。插件会在受支持的工具执行前检查策略，并将审计日志保存在本机。你可以禁止文件工具读取 `.env`，要求修改构建配置前先确认，也可以通过日志追溯哪个智能体执行了某条命令。
 
 三个插件共用同一个 TypeScript 策略引擎，审批交互有所区别。
 
@@ -23,9 +23,11 @@ RunWarden 让你用一份策略管理 **Codex、Claude Code 和 Antigravity CLI*
 
 先安装 Git、Node.js 22 或更高版本、npm，以及你要使用的命令行工具（`codex`、`claude` 或 `agy`）。确认这些命令都在 `PATH` 中。以下步骤会一次性构建三个插件包。
 
+仓库已从 RunWarden 更名为 Limen；插件标识、`rward` 快捷命令以及本机策略与审计路径目前沿用原有的 `runwarden` 名称。
+
 ```bash
-git clone https://github.com/ZaynCai521/RunWarden.git
-cd RunWarden
+git clone https://github.com/ZaynCai521/Limen.git
+cd Limen
 npm ci
 npm run build
 ```
@@ -39,7 +41,7 @@ npm run codex:install
 npm run codex:status
 ```
 
-在 Codex 中打开 `/plugins`，检查并信任 RunWarden 的 Hook。状态命令会显示插件状态、策略文件路径和审计日志文件数量。如需指定 Codex 配置目录，可以设置 `CODEX_HOME`，或在上述 npm 命令后追加 `-- --codex-home <目录>`。
+在 Codex 中打开 `/plugins`，检查并信任 `runwarden` 插件的 Hook。状态命令会显示插件状态、策略文件路径和审计日志文件数量。如需指定 Codex 配置目录，可以设置 `CODEX_HOME`，或在上述 npm 命令后追加 `-- --codex-home <目录>`。
 
 ### Claude Code
 
@@ -90,10 +92,10 @@ commands:
 
 | 命令 | 预期结果 |
 | --- | --- |
-| `echo rw-allow` | RunWarden 不显示提示 |
+| `echo rw-allow` | Limen 不显示提示 |
 | `echo rw-warn` | 记录警告（Antigravity CLI 1.6.0 仅在日志中可见），继续原生权限检查 |
 | `echo rw-ask` | Codex 显示提示。使用交互式 Claude Code 或 Antigravity CLI 时，可分别尝试批准和拒绝。 |
-| `echo rw-deny` | RunWarden 阻止执行 |
+| `echo rw-deny` | Limen 阻止执行 |
 
 如果结果与预期不同，请查看日志中实际收到的命令字符串，并检查是否命中了其他规则。测试结束后可移除这四条测试规则。
 
@@ -111,7 +113,7 @@ commands:
 | Claude Code | `Bash`、`Read`、`Write`、`Edit`、`NotebookEdit`、已映射的文件系统 MCP 工具 |
 | Antigravity CLI | `read_file`、`write_file`、`edit_file`、`run_command`、已映射的文件系统 MCP 工具（延迟和直接调用） |
 
-**文件规则仅覆盖已映射的文件操作。** RunWarden 按命令字符串检查 Bash。例如，单独配置 `deny_read: [".env"]` 无法阻止 Bash 执行 `cat .env`。未映射的工具会被记录为 `unknown_tool`，继续由智能体原生权限机制处理。
+**文件规则仅覆盖已映射的文件操作。** Limen 按命令字符串检查 Bash。例如，单独配置 `deny_read: [".env"]` 无法阻止 Bash 执行 `cat .env`。未映射的工具会被记录为 `unknown_tool`，继续由智能体原生权限机制处理。
 
 <details>
 <summary>支持的文件系统 MCP 工具名称后缀</summary>
@@ -137,7 +139,7 @@ Live 开启时，前台页面每 3 秒检查一次更新。控制台在内存中
 
 ## 查看审计日志
 
-RunWarden 按工作目录和会话分组，以 JSONL 格式追加记录。
+Limen 按工作目录和会话分组，以 JSONL 格式追加记录。
 
 | 平台 | 审计日志目录 |
 | --- | --- |
@@ -152,7 +154,7 @@ grep -r -l 'echo rw-' "${XDG_STATE_HOME:-$HOME/.local/state}/runwarden/audit"
 
 通过 `agent`、`sessionId` 和 `toolUseId`，可以将策略决策 `policy_decision` 与执行结果 `tool_result` 或 Claude Code 和 Antigravity CLI 的失败记录 `tool_failure` 关联起来。单凭策略决策无法确认工具是否实际执行。
 
-在 Claude Code 中，`approval_requested` 表示已请求审批。下次提交提示、回合结束或会话退出时，RunWarden 会核对本机会话记录，确认用户明确拒绝了对应的调用后，补写 `approval_rejected`。会话记录缺失、客户端未提供结构化拒绝字段或会话异常退出时，审批结果可能无法确认。
+在 Claude Code 中，`approval_requested` 表示已请求审批。下次提交提示、回合结束或会话退出时，Limen 会核对本机会话记录，确认用户明确拒绝了对应的调用后，补写 `approval_rejected`。会话记录缺失、客户端未提供结构化拒绝字段或会话异常退出时，审批结果可能无法确认。
 
 审计日志不记录提示词正文，会对目标中的常见凭据格式脱敏，并保存工具响应的摘要和哈希值。命令参数和路径仍可能包含敏感信息，请妥善保管日志。
 
@@ -166,7 +168,7 @@ grep -r -l 'echo rw-' "${XDG_STATE_HOME:-$HOME/.local/state}/runwarden/audit"
 | Claude Code | `npm run claude:uninstall` |
 | Antigravity CLI | `npm run antigravity:uninstall` |
 
-三条命令都会移除对应插件及其关联的市场注册，保留策略与审计日志。Claude Code 卸载命令还会清理 `$CLAUDE_CONFIG_DIR/plugins/cache/runwarden/runwarden` 下已被 Claude Code 标记为废弃的 RunWarden 版本。默认配置目录为 `~/.claude`。直接使用 Claude CLI 卸载会跳过这一步清理。
+三条命令都会移除对应插件及其关联的市场注册，保留策略与审计日志。Claude Code 卸载命令还会清理 `$CLAUDE_CONFIG_DIR/plugins/cache/runwarden/runwarden` 下已被 Claude Code 标记为废弃的插件版本。默认配置目录为 `~/.claude`。直接使用 Claude CLI 卸载会跳过这一步清理。
 
 ## 许可证
 
