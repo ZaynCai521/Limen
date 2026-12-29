@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="LIMEN.png" alt="Limen" width="360">
+  <img src="LIMEN.png" alt="Limen" width="480">
 </p>
-
-<h1 align="center">Limen</h1>
 
 <p align="center"><a href="README.md">English</a> · 简体中文</p>
 
