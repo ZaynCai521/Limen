@@ -21,8 +21,6 @@ Limen 让你用一份策略管理 **Codex、Claude Code 和 Antigravity CLI** �
 
 先安装 Git、Node.js 22 或更高版本、npm，以及你要使用的命令行工具（`codex`、`claude` 或 `agy`）。确认这些命令都在 `PATH` 中。以下步骤会一次性构建三个插件包。
 
-仓库已从 RunWarden 更名为 Limen；插件标识、`rward` 快捷命令以及本机策略与审计路径目前沿用原有的 `runwarden` 名称。
-
 ```bash
 git clone https://github.com/ZaynCai521/Limen.git
 cd Limen
@@ -39,7 +37,7 @@ npm run codex:install
 npm run codex:status
 ```
 
-在 Codex 中打开 `/plugins`，检查并信任 `runwarden` 插件的 Hook。状态命令会显示插件状态、策略文件路径和审计日志文件数量。如需指定 Codex 配置目录，可以设置 `CODEX_HOME`，或在上述 npm 命令后追加 `-- --codex-home <目录>`。
+在 Codex 中打开 `/plugins`，检查并信任 `limen` 插件的 Hook。状态命令会显示插件状态、策略文件路径和审计日志文件数量。如需指定 Codex 配置目录，可以设置 `CODEX_HOME`，或在上述 npm 命令后追加 `-- --codex-home <目录>`。
 
 ### Claude Code
 
@@ -48,7 +46,7 @@ npm run claude:install
 claude plugin list
 ```
 
-确认 `runwarden@runwarden` 已启用。新开一个 Claude Code 会话，输入 `/plugins` 查看插件。
+确认 `limen@limen` 已启用。新开一个 Claude Code 会话，输入 `/plugins` 查看插件。
 
 ### Antigravity CLI
 
@@ -59,13 +57,13 @@ npm run antigravity:install
 npm run antigravity:status
 ```
 
-确认 `runwarden` 已启用后，新开交互会话。插件通过 `force_ask` 对已授权的工具也请求审批。用户拒绝后可能只留下 `approval_requested` 记录，不能仅凭缺少执行结果判定用户拒绝。插件会返回 `warn` 原因，但实测 CLI 1.6.0 未单独显示警告，请查看审计日志。Hook 无法启动或超时时不能保证拦截。
+确认 `limen` 已启用后，新开交互会话。插件通过 `force_ask` 对已授权的工具也请求审批。用户拒绝后可能只留下 `approval_requested` 记录，不能仅凭缺少执行结果判定用户拒绝。插件会返回 `warn` 原因，但实测 CLI 1.6.0 未单独显示警告，请查看审计日志。Hook 无法启动或超时时不能保证拦截。
 
 ## 配置策略
 
-编辑 **`~/.runwarden/policy.yaml`**。三个插件在每次调用已识别的工具前都会读取这份用户级策略，在 Git 仓库之外同样生效。如果策略加载或求值出错，插件会阻止本次调用。当前不支持项目级策略覆盖。
+编辑 **`~/.limen/policy.yaml`**。三个插件在每次调用已识别的工具前都会读取这份用户级策略，在 Git 仓库之外同样生效。如果策略加载或求值出错，插件会阻止本次调用。当前不支持项目级策略覆盖。
 
-首次安装时，如果存在旧版策略 `$CODEX_HOME/runwarden/policy.yaml`（默认路径为 `~/.codex/runwarden/policy.yaml`），安装程序会复制该文件。否则会复制[仓库自带的策略](config/policy.yaml)。已有文件会保留。如需迁移自定义配置目录中的旧策略，请先设置 `CODEX_HOME`。共享文件缺失时，Hook 会尝试读取旧路径。从仅支持 Codex 的版本升级时，请重新安装 Codex 插件以使用共享策略。
+首次安装时，安装程序会将[仓库自带的策略](config/policy.yaml)复制到 `~/.limen/policy.yaml`，并保留已有策略文件。
 
 ### 验证四种策略
 
@@ -80,20 +78,20 @@ files:
   deny_delete: ["data/raw/*"]
 
 commands:
-  allow: ["echo rw-allow"]
-  warn: ["echo rw-warn"]
-  ask: ["echo rw-ask"]
-  deny: ["echo rw-deny"]
+  allow: ["echo limen-allow"]
+  warn: ["echo limen-warn"]
+  ask: ["echo limen-ask"]
+  deny: ["echo limen-deny"]
 ```
 
 在智能体会话中，请智能体使用 Bash 或 Antigravity 的 `run_command` 工具，按下表原样逐条执行命令。直接在普通终端输入命令不会触发插件 Hook。
 
 | 命令 | 预期结果 |
 | --- | --- |
-| `echo rw-allow` | Limen 不显示提示 |
-| `echo rw-warn` | 记录警告（Antigravity CLI 1.6.0 仅在日志中可见），继续原生权限检查 |
-| `echo rw-ask` | Codex 显示提示。使用交互式 Claude Code 或 Antigravity CLI 时，可分别尝试批准和拒绝。 |
-| `echo rw-deny` | Limen 阻止执行 |
+| `echo limen-allow` | Limen 不显示提示 |
+| `echo limen-warn` | 记录警告（Antigravity CLI 1.6.0 仅在日志中可见），继续原生权限检查 |
+| `echo limen-ask` | Codex 显示提示。使用交互式 Claude Code 或 Antigravity CLI 时，可分别尝试批准和拒绝。 |
+| `echo limen-deny` | Limen 阻止执行 |
 
 如果结果与预期不同，请查看日志中实际收到的命令字符串，并检查是否命中了其他规则。测试结束后可移除这四条测试规则。
 
@@ -125,7 +123,7 @@ commands:
 
 ## 本地审计控制台
 
-在仓库根目录执行过 `npm ci` 和 `npm run build` 后，运行 `npm run dashboard`。如需在任意目录使用简写命令，可在仓库根目录执行一次 `npm link`，然后运行 `rward dashboard`。仅安装 Agent 插件不会注册该命令。
+在仓库根目录执行过 `npm ci` 和 `npm run build` 后，运行 `npm run dashboard`。如需在任意目录使用简写命令，可在仓库根目录执行一次 `npm link`，然后运行 `limen dashboard`。仅安装 Agent 插件不会注册该命令。
 
 在浏览器中打开终端打印的完整地址，按 Ctrl+C 停止服务。控制台只监听本机 `127.0.0.1`，地址中的临时令牌可以读取本机所有项目的审计数据，请勿分享。插件不依赖控制台运行。
 
@@ -141,13 +139,13 @@ Limen 按工作目录和会话分组，以 JSONL 格式追加记录。
 
 | 平台 | 审计日志目录 |
 | --- | --- |
-| Linux / macOS | `$XDG_STATE_HOME/runwarden/audit/`，未设置时使用 `~/.local/state/runwarden/audit/` |
-| Windows | `%LOCALAPPDATA%\RunWarden\audit\` |
+| Linux / macOS | `$XDG_STATE_HOME/limen/audit/`，未设置时使用 `~/.local/state/limen/audit/` |
+| Windows | `%LOCALAPPDATA%\Limen\audit\` |
 
 在 Linux 或 macOS 上，可以用以下命令查找包含上述测试命令的日志文件。
 
 ```bash
-grep -r -l 'echo rw-' "${XDG_STATE_HOME:-$HOME/.local/state}/runwarden/audit"
+grep -r -l 'echo limen-' "${XDG_STATE_HOME:-$HOME/.local/state}/limen/audit"
 ```
 
 通过 `agent`、`sessionId` 和 `toolUseId`，可以将策略决策 `policy_decision` 与执行结果 `tool_result` 或 Claude Code 和 Antigravity CLI 的失败记录 `tool_failure` 关联起来。单凭策略决策无法确认工具是否实际执行。
@@ -166,7 +164,7 @@ grep -r -l 'echo rw-' "${XDG_STATE_HOME:-$HOME/.local/state}/runwarden/audit"
 | Claude Code | `npm run claude:uninstall` |
 | Antigravity CLI | `npm run antigravity:uninstall` |
 
-三条命令都会移除对应插件及其关联的市场注册，保留策略与审计日志。Claude Code 卸载命令还会清理 `$CLAUDE_CONFIG_DIR/plugins/cache/runwarden/runwarden` 下已被 Claude Code 标记为废弃的插件版本。默认配置目录为 `~/.claude`。直接使用 Claude CLI 卸载会跳过这一步清理。
+三条命令都会移除对应插件及其关联的市场注册，保留策略与审计日志。Claude Code 卸载命令还会清理 `$CLAUDE_CONFIG_DIR/plugins/cache/limen/limen` 下已被 Claude Code 标记为废弃的插件版本。默认配置目录为 `~/.claude`。直接使用 Claude CLI 卸载会跳过这一步清理。
 
 ## 许可证
 

@@ -11,8 +11,8 @@ const adapter: HookAdapter = {
   review(pattern) {
     return {
       systemMessage: pattern === undefined
-        ? "RunWarden policy requests review. This hook cannot open a Codex approval prompt; Codex's normal permissions remain in effect."
-        : `RunWarden policy requests review for rule ${pattern}. This hook cannot open a Codex approval prompt; Codex's normal permissions remain in effect.`,
+        ? "Limen policy requests review. This hook cannot open a Codex approval prompt; Codex's normal permissions remain in effect."
+        : `Limen policy requests review for rule ${pattern}. This hook cannot open a Codex approval prompt; Codex's normal permissions remain in effect.`,
     };
   },
 };

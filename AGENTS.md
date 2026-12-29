@@ -2,7 +2,7 @@
 
 ## Project overview
 
-RunWarden is a TypeScript project for cross-agent policy auditing and oversight. The first release integrates with Codex as a plugin, with support for other agents planned later. Descriptions of current capabilities must be based on source code, automated tests, and current engineering documentation; plans and Agent statements do not prove that a capability has been implemented. Distinguish verified facts, confirmed decisions, unverified assumptions, and Agent suggestions.
+Limen is a TypeScript project for cross-agent policy auditing and oversight. The first release integrates with Codex as a plugin, with support for other agents planned later. Descriptions of current capabilities must be based on source code, automated tests, and current engineering documentation; plans and Agent statements do not prove that a capability has been implemented. Distinguish verified facts, confirmed decisions, unverified assumptions, and Agent suggestions.
 
 ## Reference to the legacy Python project
 

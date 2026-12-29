@@ -481,7 +481,7 @@ async function refresh() {
   } catch {
     etag = "";
     $("notice").textContent =
-      "Unable to refresh. Check the server and use the full URL printed by rward dashboard.";
+      "Unable to refresh. Check the server and use the full URL printed by limen dashboard.";
   } finally {
     loading = false;
   }

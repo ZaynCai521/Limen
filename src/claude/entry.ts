@@ -20,7 +20,7 @@ const adapter: HookAdapter = {
         actions: [fileAction(name === "Read" ? "file_read" : "file_write", path, event.cwd, cwd)],
       };
     }
-    return { kind: "unknown", reason: "Tool is outside the RunWarden adapter map." };
+    return { kind: "unknown", reason: "Tool is outside the Limen adapter map." };
   },
   requestsApproval: true,
   deny: denyResponse,
@@ -31,8 +31,8 @@ const adapter: HookAdapter = {
         hookEventName: "PreToolUse",
         permissionDecision: "ask",
         permissionDecisionReason: pattern
-          ? `RunWarden requests review for rule: ${pattern}`
-          : "RunWarden policy requests review.",
+          ? `Limen requests review for rule: ${pattern}`
+          : "Limen policy requests review.",
       },
     };
   },

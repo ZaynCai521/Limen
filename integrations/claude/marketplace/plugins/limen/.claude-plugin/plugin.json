@@ -1,0 +1,6 @@
+{
+  "name": "limen",
+  "author": { "name": "Limen" },
+  "version": "0.2.0",
+  "description": "Apply Limen policies and audit Claude Code tool calls."
+}

@@ -39,8 +39,8 @@ export function workspaceIdFor(workspaceRoot: string): string {
 
 export function auditDirectory(): string {
   return process.platform === "win32"
-    ? join(stateDirectory(), "RunWarden", "audit")
-    : join(stateDirectory(), "runwarden", "audit");
+    ? join(stateDirectory(), "Limen", "audit")
+    : join(stateDirectory(), "limen", "audit");
 }
 
 export function auditFilePath(workspaceRoot: string, sessionId: string): string {

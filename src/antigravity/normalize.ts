@@ -38,5 +38,5 @@ export function resolveToolActions(event: HookEvent, cwd: string): ToolActionRes
   if (name.startsWith("mcp_")) {
     return resolveMcpFileTool(event, cwd, eagerMcpToolName(name));
   }
-  return { kind: "unknown", reason: "Tool is outside the RunWarden adapter map." };
+  return { kind: "unknown", reason: "Tool is outside the Limen adapter map." };
 }

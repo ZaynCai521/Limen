@@ -7,7 +7,7 @@ function commandPolicy(effect: "allow" | "warn" | "ask" | "deny"): string {
   return `default_effect: allow\ncommands:\n  ${effect}:\n    - 'sudo *'\n`;
 }
 
-test("allows a PreToolUse action without a RunWarden response", async () => {
+test("allows a PreToolUse action without a Limen response", async () => {
   await withWorkspace("default_effect: allow\nfiles: {}\ncommands: {}\n", async ({ root }) => {
     const response = await handleCodexHook(hookEvent({ cwd: root }));
     assert.equal(response, undefined);

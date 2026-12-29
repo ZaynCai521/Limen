@@ -17,7 +17,7 @@ const adapter: HookAdapter<Response> = {
   warn: (reason) => ({ decision: "allow", reason }),
   review: (pattern) => ({
     decision: "force_ask",
-    reason: pattern ? `RunWarden requests review for rule: ${pattern}` : "RunWarden policy requests review.",
+    reason: pattern ? `Limen requests review for rule: ${pattern}` : "Limen policy requests review.",
   }),
 };
 
@@ -28,7 +28,7 @@ try {
   const response = await handleHook(parseAntigravityEvent(raw), adapter);
   console.log(JSON.stringify(response ?? {}));
 } catch {
-  const reason = "RunWarden could not process the tool event.";
+  const reason = "Limen could not process the tool event.";
   console.error(reason);
   const post = isRecord(raw) && raw.hookEventName === "PostToolUse";
   console.log(JSON.stringify(post ? {} : adapter.deny(reason)));

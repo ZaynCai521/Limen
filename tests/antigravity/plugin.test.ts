@@ -6,7 +6,7 @@ import test from "node:test";
 import { readAuditRecords, withWorkspace } from "../codex/hooks/fixtures.js";
 
 const plugin = resolve("dist/antigravity-plugin");
-const hooks = JSON.parse(readFileSync(resolve(plugin, "hooks.json"), "utf8")).runwarden;
+const hooks = JSON.parse(readFileSync(resolve(plugin, "hooks.json"), "utf8")).limen;
 
 function invoke(cwd: string, name: string, args: unknown, post?: { result: string; error: string }) {
   const hookEventName = post ? "PostToolUse" : "PreToolUse";

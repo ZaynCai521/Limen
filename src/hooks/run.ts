@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { resolveRunWardenPolicyPath } from "../policy/paths.js";
+import { resolveLimenPolicyPath } from "../policy/paths.js";
 import { loadPolicy } from "../policy/load-policy.js";
 import { evaluateAction } from "../policy/evaluate.js";
 import { POLICY_EFFECTS, type PolicyDecision, type PolicyEffect, type PolicyRule } from "../policy/types.js";
@@ -78,7 +78,7 @@ async function appendSafely(workspace: string, record: Parameters<typeof appendA
     return true;
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`RunWarden could not write its audit record: ${detail}\n`);
+    process.stderr.write(`Limen could not write its audit record: ${detail}\n`);
     return false;
   }
 }
@@ -114,11 +114,11 @@ async function handlePreToolUse<Response>(event: HookEvent, sessionCwd: string, 
 
   let decisions: PolicyDecision[];
   try {
-    const policy = await loadPolicy(resolveRunWardenPolicyPath());
+    const policy = await loadPolicy(resolveLimenPolicyPath());
     decisions = resolution.actions.map((action) => evaluateAction(action, policy));
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
-    const reason = "RunWarden could not load or evaluate the configured user policy; this tool call was blocked.";
+    const reason = "Limen could not load or evaluate the configured user policy; this tool call was blocked.";
     await appendSafely(sessionCwd, {
       agent: adapter.agent,
       event: "policy_error",
@@ -163,16 +163,16 @@ async function handlePreToolUse<Response>(event: HookEvent, sessionCwd: string, 
   if (effect === "deny") {
     return adapter.deny(
       rule === undefined
-        ? "RunWarden policy denied this tool call."
-        : `RunWarden policy denied this tool call by rule: ${safeAuditTarget(rule.pattern)}`,
+        ? "Limen policy denied this tool call."
+        : `Limen policy denied this tool call by rule: ${safeAuditTarget(rule.pattern)}`,
     );
   }
 
   if (effect === "warn") {
     return adapter.warn(
       rule === undefined
-        ? "RunWarden policy warning: this tool call matched a warning decision."
-        : `RunWarden policy warning for rule: ${safeAuditTarget(rule.pattern)}`,
+        ? "Limen policy warning: this tool call matched a warning decision."
+        : `Limen policy warning for rule: ${safeAuditTarget(rule.pattern)}`,
     );
   }
 
@@ -212,5 +212,5 @@ export async function handleHook<Response>(event: HookEvent, adapter: HookAdapte
 
 export function errorResponse(error: unknown): HookResponse {
   const detail = error instanceof Error ? error.message : String(error);
-  return denyResponse(`RunWarden could not process this tool call; it was blocked. ${safeAuditTarget(detail)}`);
+  return denyResponse(`Limen could not process this tool call; it was blocked. ${safeAuditTarget(detail)}`);
 }
