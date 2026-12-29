@@ -1,12 +1,10 @@
 <p align="center">
-  <img src="logo.png" alt="RunWarden" width="180">
+  <img src="LIMEN.png" alt="Limen" width="480">
 </p>
-
-<h1 align="center">RunWarden</h1>
 
 <p align="center">English · <a href="README.zh-CN.md">简体中文</a></p>
 
-RunWarden lets you set one policy for **Codex, Claude Code and Antigravity CLI**. Its plugins check supported
+Limen lets you set one policy for **Codex, Claude Code and Antigravity CLI**. Its plugins check supported
 tool calls before execution and write a local audit log. You can block reads of `.env`,
 request review before changes to a build file, or trace which agent ran a command.
 
@@ -27,9 +25,12 @@ can be denied if no permission handler is available.
 Install Git, Node.js 22 or newer, npm, and the CLI you want to use (`codex`, `claude` or `agy`).
 Make sure they are on your `PATH`. Build the plugin packages once.
 
+The repository was renamed from RunWarden to Limen; plugin IDs, the `rward` CLI shortcut,
+and local policy and audit paths currently keep their existing `runwarden` names.
+
 ```bash
-git clone https://github.com/ZaynCai521/RunWarden.git
-cd RunWarden
+git clone https://github.com/ZaynCai521/Limen.git
+cd Limen
 npm ci
 npm run build
 ```
@@ -44,7 +45,7 @@ npm run codex:install
 npm run codex:status
 ```
 
-Open `/plugins` in Codex and review and trust RunWarden's hooks. The status command reports
+Open `/plugins` in Codex and review and trust the `runwarden` plugin hooks. The status command reports
 the plugin state, policy path and audit file count. To use a custom Codex profile, set
 `CODEX_HOME` or pass `-- --codex-home <directory>` to the Codex npm commands.
 
@@ -79,7 +80,7 @@ Edit **`~/.runwarden/policy.yaml`**. All three plugins read this user-level file
 recognized tool call, including outside Git repositories. A policy loading or evaluation
 error blocks that call. There are no project-level overrides.
 
-On first install, RunWarden copies the legacy `$CODEX_HOME/runwarden/policy.yaml`
+On first install, Limen copies the legacy `$CODEX_HOME/runwarden/policy.yaml`
 (default `~/.codex/runwarden/policy.yaml`) if present. Otherwise it copies
 [the bundled policy](config/policy.yaml). The installer preserves existing files.
 Set `CODEX_HOME` before installing to migrate a custom profile. Hooks fall back to the
@@ -112,10 +113,10 @@ does not trigger plugin hooks.
 
 | Command | Expected result |
 | --- | --- |
-| `echo rw-allow` | No RunWarden prompt |
+| `echo rw-allow` | No Limen prompt |
 | `echo rw-warn` | Warning (audit only in Antigravity CLI 1.6.0), then normal permission checks |
 | `echo rw-ask` | Codex shows a message. In interactive Claude Code or Antigravity CLI, try approving once and declining once. |
-| `echo rw-deny` | RunWarden blocks execution |
+| `echo rw-deny` | Limen blocks execution |
 
 If a result differs, check the recorded command string and any other matching rules.
 Remove the test patterns when finished.
@@ -166,7 +167,7 @@ Live checks for updates every three seconds while the page is visible. The dashb
 
 ## Inspect the audit log
 
-RunWarden appends JSONL records grouped by workspace and session.
+Limen appends JSONL records grouped by workspace and session.
 
 | Platform | Audit directory |
 | --- | --- |
@@ -183,7 +184,7 @@ Correlate `policy_decision` with `tool_result` or `tool_failure` (Claude Code an
 `agent`, `sessionId` and `toolUseId`. A decision alone does not prove execution.
 
 In Claude Code, `approval_requested` records a request. On the next prompt, turn stop or
-session exit, RunWarden checks the local transcript for matching explicit user rejections
+session exit, Limen checks the local transcript for matching explicit user rejections
 and records `approval_rejected`. Missing transcripts, missing structured denial fields
 or abrupt exits can leave a request unresolved.
 
@@ -202,7 +203,7 @@ Close the relevant agent sessions and run the matching command from the reposito
 | Antigravity CLI | `npm run antigravity:uninstall` |
 
 All commands remove the plugin and any associated marketplace registration while keeping policies
-and audit logs. The Claude Code command also removes RunWarden versions marked orphaned
+and audit logs. The Claude Code command also removes plugin versions marked orphaned
 under `$CLAUDE_CONFIG_DIR/plugins/cache/runwarden/runwarden` (default config directory
 `~/.claude`). Direct Claude CLI uninstallation skips this cleanup.
 
