@@ -14,7 +14,7 @@ export async function withWorkspace<T>(
   policySource: string | undefined,
   run: (fixture: WorkspaceFixture) => Promise<T>,
 ): Promise<T> {
-  const temporaryDirectory = await mkdtemp(join(tmpdir(), "runwarden-codex-test-"));
+  const temporaryDirectory = await mkdtemp(join(tmpdir(), "limen-codex-test-"));
   const root = join(temporaryDirectory, "workspace");
   const stateDirectory = join(temporaryDirectory, "state");
   const codexHome = join(temporaryDirectory, "codex-home");
@@ -32,7 +32,7 @@ export async function withWorkspace<T>(
     await mkdir(root, { recursive: true });
 
     if (policySource !== undefined) {
-      const policyDirectory = join(codexHome, "runwarden");
+      const policyDirectory = join(temporaryDirectory, ".limen");
       await mkdir(policyDirectory, { recursive: true });
       await writeFile(join(policyDirectory, "policy.yaml"), policySource, "utf8");
     }

@@ -80,5 +80,5 @@ export function resolveToolActions(
     return { kind: "unknown", reason: `Unable to normalize tool input: ${detail}` };
   }
 
-  return { kind: "unknown", reason: "Tool is outside the RunWarden adapter map." };
+  return { kind: "unknown", reason: "Tool is outside the Limen adapter map." };
 }

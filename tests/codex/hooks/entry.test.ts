@@ -64,6 +64,6 @@ test("fails closed when a PreToolUse handler error occurs", async () => {
     };
     assert.equal(response.hookSpecificOutput.permissionDecision, "deny");
     assert.match(response.systemMessage, /could not process this tool call/u);
-    assert.match(result.stderr, /RunWarden hook error/u);
+    assert.match(result.stderr, /Limen hook error/u);
   });
 });

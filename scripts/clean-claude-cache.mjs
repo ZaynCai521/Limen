@@ -12,7 +12,7 @@ async function statIfPresent(path) {
 async function cleanCache() {
   const config = process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude");
   let directory = config;
-  for (const part of ["plugins", "cache", "runwarden", "runwarden"]) {
+  for (const part of ["plugins", "cache", "limen", "limen"]) {
     directory = join(directory, part);
     const stat = await statIfPresent(directory);
     if (!stat) return;
@@ -24,7 +24,7 @@ async function cleanCache() {
     // Claude marks unused versions on uninstall. Keep any active or unrecognized entry.
     if (!(await statIfPresent(join(version, ".orphaned_at")))?.isFile()) continue;
     await rm(version, { recursive: true });
-    console.log(`Removed orphaned RunWarden cache: ${version}`);
+    console.log(`Removed orphaned Limen cache: ${version}`);
   }
   for (const path of [directory, join(directory, "..")]) {
     if ((await readdir(path)).length) break;

@@ -1,15 +1,15 @@
 {
-  "name": "runwarden",
+  "name": "limen",
   "owner": {
-    "name": "RunWarden"
+    "name": "Limen"
   },
   "plugins": [
     {
-      "name": "runwarden",
+      "name": "limen",
       "description": "Local policy auditing and tool-call governance for Codex.",
       "source": {
         "source": "local",
-        "path": "./plugins/runwarden"
+        "path": "./plugins/limen"
       },
       "category": "Coding"
     }

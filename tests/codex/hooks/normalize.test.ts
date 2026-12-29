@@ -8,7 +8,7 @@ import {
 import type { HookEvent } from "../../../src/hooks/types.js";
 import { hookEvent } from "./fixtures.js";
 
-const workspaceRoot = resolve("/tmp/runwarden-workspace");
+const workspaceRoot = resolve("/tmp/limen-workspace");
 const sessionCwd = resolve(workspaceRoot, "nested");
 
 function resolveEvent(toolName: string, toolInput: unknown): ReturnType<typeof resolveToolActions> {

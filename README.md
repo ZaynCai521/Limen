@@ -25,9 +25,6 @@ can be denied if no permission handler is available.
 Install Git, Node.js 22 or newer, npm, and the CLI you want to use (`codex`, `claude` or `agy`).
 Make sure they are on your `PATH`. Build the plugin packages once.
 
-The repository was renamed from RunWarden to Limen; plugin IDs, the `rward` CLI shortcut,
-and local policy and audit paths currently keep their existing `runwarden` names.
-
 ```bash
 git clone https://github.com/ZaynCai521/Limen.git
 cd Limen
@@ -45,7 +42,7 @@ npm run codex:install
 npm run codex:status
 ```
 
-Open `/plugins` in Codex and review and trust the `runwarden` plugin hooks. The status command reports
+Open `/plugins` in Codex and review and trust the `limen` plugin hooks. The status command reports
 the plugin state, policy path and audit file count. To use a custom Codex profile, set
 `CODEX_HOME` or pass `-- --codex-home <directory>` to the Codex npm commands.
 
@@ -56,7 +53,7 @@ npm run claude:install
 claude plugin list
 ```
 
-Check that `runwarden@runwarden` is enabled. Start a new Claude Code session and open
+Check that `limen@limen` is enabled. Start a new Claude Code session and open
 `/plugins` to inspect it.
 
 ### Antigravity CLI
@@ -68,7 +65,7 @@ npm run antigravity:install
 npm run antigravity:status
 ```
 
-Check that `runwarden` is enabled and start a fresh interactive session. The plugin uses
+Check that `limen` is enabled and start a fresh interactive session. The plugin uses
 `force_ask` even for previously allowed tools. A declined request can leave only an
 `approval_requested` decision. Missing results alone cannot establish rejection.
 The plugin returns a reason for `warn`, but CLI 1.6.0 showed no separate warning.
@@ -76,16 +73,12 @@ Check the audit log. A hook that fails to start or times out cannot guarantee bl
 
 ## Configure a policy
 
-Edit **`~/.runwarden/policy.yaml`**. All three plugins read this user-level file before each
+Edit **`~/.limen/policy.yaml`**. All three plugins read this user-level file before each
 recognized tool call, including outside Git repositories. A policy loading or evaluation
 error blocks that call. There are no project-level overrides.
 
-On first install, Limen copies the legacy `$CODEX_HOME/runwarden/policy.yaml`
-(default `~/.codex/runwarden/policy.yaml`) if present. Otherwise it copies
-[the bundled policy](config/policy.yaml). The installer preserves existing files.
-Set `CODEX_HOME` before installing to migrate a custom profile. Hooks fall back to the
-legacy file if the shared file is missing. When upgrading from the Codex-only version,
-reinstall the Codex plugin to pick up shared policies.
+On first install, Limen copies [the bundled policy](config/policy.yaml) to
+`~/.limen/policy.yaml`. The installer preserves existing policy files.
 
 ### Try all four decisions
 
@@ -101,10 +94,10 @@ files:
   deny_delete: ["data/raw/*"]
 
 commands:
-  allow: ["echo rw-allow"]
-  warn: ["echo rw-warn"]
-  ask: ["echo rw-ask"]
-  deny: ["echo rw-deny"]
+  allow: ["echo limen-allow"]
+  warn: ["echo limen-warn"]
+  ask: ["echo limen-ask"]
+  deny: ["echo limen-deny"]
 ```
 
 In an agent session, ask the agent to run each of the following commands separately,
@@ -113,10 +106,10 @@ does not trigger plugin hooks.
 
 | Command | Expected result |
 | --- | --- |
-| `echo rw-allow` | No Limen prompt |
-| `echo rw-warn` | Warning (audit only in Antigravity CLI 1.6.0), then normal permission checks |
-| `echo rw-ask` | Codex shows a message. In interactive Claude Code or Antigravity CLI, try approving once and declining once. |
-| `echo rw-deny` | Limen blocks execution |
+| `echo limen-allow` | No Limen prompt |
+| `echo limen-warn` | Warning (audit only in Antigravity CLI 1.6.0), then normal permission checks |
+| `echo limen-ask` | Codex shows a message. In interactive Claude Code or Antigravity CLI, try approving once and declining once. |
+| `echo limen-deny` | Limen blocks execution |
 
 If a result differs, check the recorded command string and any other matching rules.
 Remove the test patterns when finished.
@@ -155,7 +148,7 @@ Unmapped tools are logged as `unknown_tool` and remain subject to native permiss
 
 ## Local audit dashboard
 
-After `npm ci` and `npm run build`, run `npm run dashboard` from the repository root. To use the shortcut from any directory, run `npm link` once from the repository root, then use `rward dashboard`. Installing an agent plugin alone does not register the command.
+After `npm ci` and `npm run build`, run `npm run dashboard` from the repository root. To use the shortcut from any directory, run `npm link` once from the repository root, then use `limen dashboard`. Installing an agent plugin alone does not register the command.
 
 Open the full URL printed in the terminal. Press Ctrl+C to stop the server. It listens on `127.0.0.1` only. Keep the URL private because its temporary token grants read access to audit data for all local projects. Plugins run independently of the dashboard.
 
@@ -171,13 +164,13 @@ Limen appends JSONL records grouped by workspace and session.
 
 | Platform | Audit directory |
 | --- | --- |
-| Linux / macOS | `$XDG_STATE_HOME/runwarden/audit/` or `~/.local/state/runwarden/audit/` |
-| Windows | `%LOCALAPPDATA%\RunWarden\audit\` |
+| Linux / macOS | `$XDG_STATE_HOME/limen/audit/` or `~/.local/state/limen/audit/` |
+| Windows | `%LOCALAPPDATA%\Limen\audit\` |
 
 For example, on Linux or macOS, locate the log containing the test commands.
 
 ```bash
-grep -r -l 'echo rw-' "${XDG_STATE_HOME:-$HOME/.local/state}/runwarden/audit"
+grep -r -l 'echo limen-' "${XDG_STATE_HOME:-$HOME/.local/state}/limen/audit"
 ```
 
 Correlate `policy_decision` with `tool_result` or `tool_failure` (Claude Code and Antigravity CLI) using
@@ -204,7 +197,7 @@ Close the relevant agent sessions and run the matching command from the reposito
 
 All commands remove the plugin and any associated marketplace registration while keeping policies
 and audit logs. The Claude Code command also removes plugin versions marked orphaned
-under `$CLAUDE_CONFIG_DIR/plugins/cache/runwarden/runwarden` (default config directory
+under `$CLAUDE_CONFIG_DIR/plugins/cache/limen/limen` (default config directory
 `~/.claude`). Direct Claude CLI uninstallation skips this cleanup.
 
 ## License

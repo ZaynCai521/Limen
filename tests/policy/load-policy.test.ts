@@ -6,7 +6,7 @@ import test from "node:test";
 import { loadPolicy, PolicyConfigError } from "../../src/policy/load-policy.js";
 
 async function withPolicyFile<T>(source: string, run: (path: string) => Promise<T>): Promise<T> {
-  const directory = await mkdtemp(join(tmpdir(), "runwarden-policy-"));
+  const directory = await mkdtemp(join(tmpdir(), "limen-policy-"));
   const path = join(directory, "policy.yaml");
   try {
     await writeFile(path, source, "utf8");
@@ -89,6 +89,6 @@ test("rejects an unknown top-level field", async () => {
 });
 
 test("reports a missing configuration file", async () => {
-  const missingPath = join(tmpdir(), `runwarden-policy-${Date.now()}`, "missing.yaml");
+  const missingPath = join(tmpdir(), `limen-policy-${Date.now()}`, "missing.yaml");
   await assert.rejects(loadPolicy(missingPath), /Unable to read policy file/);
 });

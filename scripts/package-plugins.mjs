@@ -9,7 +9,7 @@ for (const agent of ["codex", "claude", "antigravity"]) {
   const standalone = agent === "antigravity";
   const source = join(repositoryRoot, "integrations", agent, standalone ? "." : "marketplace");
   const output = join(repositoryRoot, "dist", standalone ? "antigravity-plugin" : `${agent}-marketplace`);
-  const runtime = join(standalone ? output : join(output, "plugins", "runwarden"), "runtime");
+  const runtime = join(standalone ? output : join(output, "plugins", "limen"), "runtime");
   await rm(output, { recursive: true, force: true });
   await cp(source, output, { recursive: true });
   await mkdir(join(runtime, "src"), { recursive: true });

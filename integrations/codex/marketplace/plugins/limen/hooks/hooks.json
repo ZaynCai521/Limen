@@ -1,5 +1,5 @@
 {
-  "description": "RunWarden policy checks for Codex tool calls.",
+  "description": "Limen policy checks for Codex tool calls.",
   "hooks": {
     "PreToolUse": [
       {
@@ -8,7 +8,7 @@
           {
             "type": "command",
             "command": "node \"${PLUGIN_ROOT}/runtime/src/codex/hooks/entry.js\"",
-            "statusMessage": "RunWarden: checking tool policy",
+            "statusMessage": "Limen: checking tool policy",
             "timeout": 30
           }
         ]
@@ -21,7 +21,7 @@
           {
             "type": "command",
             "command": "node \"${PLUGIN_ROOT}/runtime/src/codex/hooks/entry.js\"",
-            "statusMessage": "RunWarden: recording tool result",
+            "statusMessage": "Limen: recording tool result",
             "timeout": 30
           }
         ]

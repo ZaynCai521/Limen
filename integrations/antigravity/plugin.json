@@ -1,5 +1,5 @@
 {
-  "name": "runwarden",
+  "name": "limen",
   "version": "0.1.0",
-  "description": "Check tool calls against RunWarden policy and record local audit summaries."
+  "description": "Check tool calls against Limen policy and record local audit summaries."
 }

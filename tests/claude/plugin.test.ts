@@ -6,12 +6,12 @@ import test from "node:test";
 import { hookEvent, readAuditRecords, withWorkspace } from "../codex/hooks/fixtures.js";
 import type { HookEvent } from "../../src/hooks/types.js";
 
-const plugin = resolve("dist/claude-marketplace/plugins/runwarden");
+const plugin = resolve("dist/claude-marketplace/plugins/limen");
 
 function invoke(event: HookEvent | Record<string, unknown>, agent = "claude") {
   const entry = agent === "claude"
     ? join(plugin, "runtime/src/claude/entry.js")
-    : resolve("dist/codex-marketplace/plugins/runwarden/runtime/src/codex/hooks/entry.js");
+    : resolve("dist/codex-marketplace/plugins/limen/runtime/src/codex/hooks/entry.js");
   const result = spawnSync(process.execPath, [entry], {
     encoding: "utf8",
     input: JSON.stringify(event),
@@ -24,13 +24,13 @@ test("both packages prefer the shared policy and handle review differently", asy
   await withWorkspace("default_effect: deny", async ({ root }) => {
     const event = hookEvent({ cwd: root, turn_id: undefined });
     assert.equal(invoke(event).hookSpecificOutput.permissionDecision, "deny");
-    const directory = join(root, "..", ".runwarden");
-    await mkdir(directory);
+    const directory = join(root, "..", ".limen");
+    await mkdir(directory, { recursive: true });
     await writeFile(join(directory, "policy.yaml"), "commands:\n  ask: ['echo *']");
     assert.deepEqual(invoke(event).hookSpecificOutput, {
       hookEventName: "PreToolUse",
       permissionDecision: "ask",
-      permissionDecisionReason: "RunWarden requests review for rule: echo *",
+      permissionDecisionReason: "Limen requests review for rule: echo *",
     });
     assert.match(invoke(event, "codex").systemMessage, /cannot open a Codex approval prompt/u);
     const records = await readAuditRecords(root);
@@ -112,10 +112,10 @@ test("records one explicit user rejection without copying transcript content", a
   });
 });
 
-test("cleanup only removes orphaned RunWarden versions and refuses symlinked parents", async () => {
+test("cleanup only removes orphaned Limen versions and refuses symlinked parents", async () => {
   await withWorkspace(undefined, async ({ root }) => {
-    const market = join(root, "plugins/cache/runwarden");
-    const pluginCache = join(market, "runwarden");
+    const market = join(root, "plugins/cache/limen");
+    const pluginCache = join(market, "limen");
     const orphan = join(pluginCache, "0.1.0");
     const active = join(pluginCache, "0.2.0");
     const sibling = join(market, "other");

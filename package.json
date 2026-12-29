@@ -1,5 +1,5 @@
 {
-  "name": "runwarden-policy-engine",
+  "name": "limen",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "type": "module",
-  "description": "A small, agent-independent policy engine for RunWarden.",
+  "description": "A small, agent-independent policy engine for Limen.",
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",
@@ -20,13 +20,13 @@
     "test": "npm run build && node dist/tests/policy/evaluate.test.js && node dist/tests/policy/load-policy.test.js && node dist/tests/codex/hooks/paths.test.js && node dist/tests/codex/hooks/types.test.js && node dist/tests/codex/hooks/normalize.test.js && node dist/tests/codex/hooks/audit.test.js && node dist/tests/codex/hooks/run.test.js && node dist/tests/codex/hooks/entry.test.js && node dist/tests/codex/installer.test.js && node dist/tests/claude/plugin.test.js && node dist/tests/antigravity/plugin.test.js && node dist/tests/dashboard.test.js",
     "antigravity:install": "node scripts/init-policy.mjs && agy plugin install ./dist/antigravity-plugin",
     "antigravity:status": "agy plugin list --json",
-    "antigravity:uninstall": "agy plugin uninstall runwarden",
-    "claude:install": "node scripts/init-policy.mjs && claude plugin marketplace add ./dist/claude-marketplace && claude plugin install runwarden@runwarden",
-    "claude:uninstall": "claude plugin uninstall runwarden@runwarden && claude plugin marketplace remove runwarden && node scripts/clean-claude-cache.mjs",
-    "codex:install": "node integrations/codex/bin/runwarden-codex.mjs install",
-    "codex:status": "node integrations/codex/bin/runwarden-codex.mjs status",
-    "codex:uninstall": "node integrations/codex/bin/runwarden-codex.mjs uninstall",
-    "dashboard": "node bin/rward.mjs dashboard"
+    "antigravity:uninstall": "agy plugin uninstall limen",
+    "claude:install": "node scripts/init-policy.mjs && claude plugin marketplace add ./dist/claude-marketplace && claude plugin install limen@limen",
+    "claude:uninstall": "claude plugin uninstall limen@limen && claude plugin marketplace remove limen && node scripts/clean-claude-cache.mjs",
+    "codex:install": "node integrations/codex/bin/limen-codex.mjs install",
+    "codex:status": "node integrations/codex/bin/limen-codex.mjs status",
+    "codex:uninstall": "node integrations/codex/bin/limen-codex.mjs uninstall",
+    "dashboard": "node bin/limen.mjs dashboard"
   },
   "dependencies": {
     "yaml": "^2.9.1"
@@ -36,6 +36,6 @@
     "typescript": "^5.9.0"
   },
   "bin": {
-    "rward": "bin/rward.mjs"
+    "limen": "bin/limen.mjs"
   }
 }

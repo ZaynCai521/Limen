@@ -5,8 +5,8 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PLUGIN_NAME = "runwarden";
-const MARKETPLACE_NAME = "runwarden";
+const PLUGIN_NAME = "limen";
+const MARKETPLACE_NAME = "limen";
 const PLUGIN_SELECTOR = `${PLUGIN_NAME}@${MARKETPLACE_NAME}`;
 const SCRIPT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_ROOT = resolve(SCRIPT_DIRECTORY, "../../..");
@@ -18,7 +18,7 @@ const IS_WINDOWS = process.platform === "win32";
 function assertSupportedNode() {
   const majorVersion = Number(process.versions.node.split(".")[0]);
   if (!Number.isInteger(majorVersion) || majorVersion < 22) {
-    throw new Error(`RunWarden Codex plugin requires Node.js 22 or newer (found ${process.versions.node}).`);
+    throw new Error(`Limen Codex plugin requires Node.js 22 or newer (found ${process.versions.node}).`);
   }
 }
 
@@ -43,7 +43,7 @@ function parseArguments(args) {
     }
   }
   if (!["install", "status", "uninstall"].includes(command ?? "")) {
-    throw new Error("Usage: runwarden-codex <install|status|uninstall> [--codex-home <dir>]");
+    throw new Error("Usage: limen-codex <install|status|uninstall> [--codex-home <dir>]");
   }
 
   const configuredHome = codexHomeArgument ?? process.env.CODEX_HOME;
@@ -65,7 +65,7 @@ function invokeCodex(args, codexHome) {
       if (/^[a-z0-9_@.+:/\\-]+$/iu.test(argument)) {
         return argument;
       }
-      const variable = `RUNWARDEN_CODEX_ARG_${process.pid}_${index}`;
+      const variable = `LIMEN_CODEX_ARG_${process.pid}_${index}`;
       env[variable] = argument;
       return `"%${variable}%"`;
     });
@@ -120,7 +120,7 @@ function readJsonCommand(args, codexHome, description) {
   }
 }
 
-function isRunWardenEntry(entry) {
+function isLimenEntry(entry) {
   return entry?.pluginId === PLUGIN_SELECTOR ||
     (entry?.name === PLUGIN_NAME && entry?.marketplaceName === MARKETPLACE_NAME);
 }
@@ -133,8 +133,8 @@ function readPluginState(codexHome) {
   );
   const installedPlugins = Array.isArray(data.installed) ? data.installed : [];
   const availablePlugins = Array.isArray(data.available) ? data.available : [];
-  const installedPlugin = installedPlugins.find(isRunWardenEntry);
-  const plugin = installedPlugin ?? availablePlugins.find(isRunWardenEntry);
+  const installedPlugin = installedPlugins.find(isLimenEntry);
+  const plugin = installedPlugin ?? availablePlugins.find(isLimenEntry);
   const installed = plugin?.installed === true;
   const enabled = installed && plugin?.enabled === true;
   const row = plugin === undefined
@@ -170,7 +170,7 @@ function readMarketplaceState(codexHome) {
 function assertExpectedMarketplace(marketplace, action) {
   if (marketplace.registered && resolve(marketplace.root ?? "") !== resolve(MARKETPLACE_ROOT)) {
     throw new Error(
-      `Cannot ${action} the RunWarden marketplace because ${MARKETPLACE_NAME} is registered at a different path: ` +
+      `Cannot ${action} the Limen marketplace because ${MARKETPLACE_NAME} is registered at a different path: ` +
         `${marketplace.root ?? "unknown"}`,
     );
   }
@@ -186,8 +186,8 @@ async function countAuditFiles() {
       ? join(homedir(), "AppData", "Local")
       : join(homedir(), ".local", "state");
   const auditDirectory = process.platform === "win32"
-    ? join(stateHome, "RunWarden", "audit")
-    : join(stateHome, "runwarden", "audit");
+    ? join(stateHome, "Limen", "audit")
+    : join(stateHome, "limen", "audit");
   let files = 0;
   async function visit(directory) {
     let entries;
@@ -216,7 +216,7 @@ async function install(codexHome) {
   assertExpectedMarketplace(marketplace, "install");
   if (!marketplace.registered) {
     throw new Error(
-      `Codex did not register the RunWarden marketplace.\n` +
+      `Codex did not register the Limen marketplace.\n` +
         `codex plugin marketplace list:\n${marketplace.listOutput || "(empty)"}`,
     );
   }
@@ -230,23 +230,23 @@ async function install(codexHome) {
     );
   }
 
-  const { policyPath, seeded, migrated } = await seedPolicy(POLICY_TEMPLATE, codexHome);
+  const { policyPath, seeded } = await seedPolicy(POLICY_TEMPLATE);
   process.stdout.write(
     [
       `Installed ${PLUGIN_SELECTOR} (installed, enabled).`,
-      `${migrated ? "Migrated Codex policy" : seeded ? "Created default policy" : "Kept existing policy"}: ${policyPath}`,
-      "Codex requires a one-time plugin hook trust review. Open /plugins and review RunWarden before relying on policy checks.",
+      `${seeded ? "Created default policy" : "Kept existing policy"}: ${policyPath}`,
+      "Codex requires a one-time plugin hook trust review. Open /plugins and review Limen before relying on policy checks.",
       "",
     ].join("\n"),
   );
 }
 
 async function status(codexHome) {
-  const { resolveRunWardenPolicyPath } = await import("../../../dist/src/policy/paths.js");
+  const { resolveLimenPolicyPath } = await import("../../../dist/src/policy/paths.js");
   const state = readPluginState(codexHome);
   const marketplace = readMarketplaceState(codexHome);
   const audit = await countAuditFiles();
-  const policyPath = resolveRunWardenPolicyPath({ CODEX_HOME: codexHome });
+  const policyPath = resolveLimenPolicyPath();
   let policyExists = true;
   try {
     await access(policyPath);
@@ -256,7 +256,7 @@ async function status(codexHome) {
   process.stdout.write(
     [
       `Codex home:     ${codexHome}`,
-      `RunWarden:      ${state.row ?? "not installed"}`,
+      `Limen:          ${state.row ?? "not installed"}`,
       `Marketplace:    ${marketplace.registered ? marketplace.root : "not registered"}`,
       `Policy file:    ${policyExists ? policyPath : `missing (${policyPath})`}`,
       `Audit logs:     ${audit.files} JSONL files under ${audit.auditDirectory}`,
@@ -275,14 +275,14 @@ async function uninstall(codexHome) {
   const marketplaceAfter = readMarketplaceState(codexHome);
   if (after.installed || marketplaceAfter.registered) {
     throw new Error(
-      `RunWarden plugin or marketplace still reports as installed after removal.\n` +
+      `Limen plugin or marketplace still reports as installed after removal.\n` +
         `codex plugin remove output:\n${remove.stderr || remove.stdout || "(none)"}\n` +
         `codex plugin list:\n${after.listOutput || "(empty)"}\n` +
         `codex plugin marketplace list:\n${marketplaceAfter.listOutput || "(empty)"}`,
     );
   }
   process.stdout.write(
-    `${before.installed ? "Removed" : "RunWarden was not installed; cleaned up its marketplace"} ${PLUGIN_SELECTOR}.\n` +
+    `${before.installed ? "Removed" : "Limen was not installed; cleaned up its marketplace"} ${PLUGIN_SELECTOR}.\n` +
       `Kept policy and audit data in the configured state directory.\n`,
   );
 }
@@ -294,6 +294,6 @@ try {
   else if (command === "status") await status(codexHome);
   else await uninstall(codexHome);
 } catch (error) {
-  process.stderr.write(`runwarden-codex failed: ${error instanceof Error ? error.message : String(error)}\n`);
+  process.stderr.write(`limen-codex failed: ${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 }

@@ -22,7 +22,7 @@ export async function runEntry(handle: (raw: unknown) => Promise<HookResponse | 
     raw = JSON.parse(await readStdin()) as unknown;
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`RunWarden received invalid hook JSON: ${detail}\n`);
+    process.stderr.write(`Limen received invalid hook JSON: ${detail}\n`);
     process.exitCode = 2;
     return;
   }
@@ -35,7 +35,7 @@ export async function runEntry(handle: (raw: unknown) => Promise<HookResponse | 
     writeResponse(await handle(raw));
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`RunWarden hook error: ${detail}\n`);
+    process.stderr.write(`Limen hook error: ${detail}\n`);
     if (eventName === "PreToolUse") {
       writeResponse(errorResponse(error));
     }
