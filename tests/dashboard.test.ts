@@ -74,7 +74,7 @@ test("distinguishes policy errors, unknown tools, denials and failures", () => {
 });
 
 test("serves only local authenticated audit data and reconciles partial appends", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "rw-audit-"));
+  const root = await mkdtemp(join(tmpdir(), "limen-audit-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const { url, server } = await startDashboard(root);
   t.after(() => {
