@@ -32,7 +32,7 @@ Confirm that both `node` and `npm` resolve to that Linux directory before runnin
 
 ## Prepared WSL E2E environment
 
-When the Human specifies the prepared RunWarden E2E WSL and asks to run tests or experiments, follow the E2E procedure in the global `work-ability` Skill. Transfer the current worktree to `/home/e2e/RunWarden`. Before running a task, check the actual Python, Conda, Node, project dependencies, and application installation required by the tests. The base toolchain readiness status does not mean RunWarden or Managed Hook is installed or that a specific test is ready.
+When the Human specifies the prepared Limen E2E WSL and asks to run tests or experiments, follow the E2E procedure in the global `work-ability` Skill. Transfer the current worktree to `/home/e2e/Limen`. Before running a task, check the actual Python, Conda, Node, project dependencies, and application installation required by the tests. The base toolchain readiness status does not mean Limen or Managed Hook is installed or that a specific test is ready.
 
 ## Implementation principles
 
